@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Thẻ Cào Trúng Kèo Cơm Trộn</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, #1a1a2e, #16213e);
+      color: #fff;
+      padding: 20px;
+    }
+
+    .card {
+      background: #ffffff;
+      color: #222;
+      width: 100%;
+      max-width: 380px;
+      border-radius: 20px;
+      padding: 24px 20px;
+      text-align: center;
+      box-shadow: 0 15px 35px rgba(0, 0, 0, 0.4);
+      border: 4px dashed #f39c12;
+    }
+
+    .badge {
+      display: inline-block;
+      background: #e74c3c;
+      color: #fff;
+      font-size: 12px;
+      font-weight: bold;
+      padding: 5px 12px;
+      border-radius: 50px;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+
+    h1 {
+      font-size: 22px;
+      color: #d35400;
+      margin-bottom: 6px;
+    }
+
+    .subtitle {
+      font-size: 14px;
+      color: #666;
+      margin-bottom: 18px;
+    }
+
+    .scratch-container {
+      position: relative;
+      width: 100%;
+      height: 180px;
+      margin: 0 auto 18px;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 2px solid #f1c40f;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .prize-content {
+      position: absolute;
+      inset: 0;
+      background: #fff9e6;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 15px;
+      z-index: 1;
+    }
+
+    .prize-icon {
+      font-size: 36px;
+      margin-bottom: 6px;
+    }
+
+    .prize-title {
+      font-size: 17px;
+      font-weight: 800;
+      color: #c0392b;
+      margin-bottom: 6px;
+    }
+
+    .prize-detail {
+      font-size: 13px;
+      color: #333;
+      line-height: 1.4;
+    }
+
+    canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 2;
+      cursor: crosshair;
+      touch-action: none;
+    }
+
+    .info-box {
+      background: #f8f9fa;
+      border-radius: 12px;
+      padding: 12px;
+      font-size: 13px;
+      color: #444;
+      text-align: left;
+      margin-bottom: 16px;
+      line-height: 1.6;
+    }
+
+    .btn-group {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+    }
+
+    button {
+      border: none;
+      padding: 11px 16px;
+      border-radius: 10px;
+      font-weight: bold;
+      font-size: 14px;
+      cursor: pointer;
+      transition: transform 0.15s ease, opacity 0.15s ease;
+    }
+
+    button:active {
+      transform: scale(0.96);
+    }
+
+    .btn-confirm {
+      background: #27ae60;
+      color: #fff;
+      flex: 1;
+    }
+
+    .btn-reset {
+      background: #ecf0f1;
+      color: #333;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="card">
+    <span class="badge">Vé mời giới hạn</span>
+    <h1>THẺ CÀO TRÚNG KÈO</h1>
+    <p class="subtitle">Dùng ngón tay hoặc chuột cào lớp bạc bên dưới</p>
+
+    <div class="scratch-container" id="scratchBox">
+      <div class="prize-content">
+        <div class="prize-icon">⚠️</div>
+        <div class="prize-title" id="prizeTitle">GIẢI ĐẶC BIỆT!</div>
+        <div class="prize-detail" id="prizeDetail">
+          Chúc mừng bạn đã trúng <strong>1 slot nhậu bao no</strong>.<br>
+          Ra quán đầu tiên sẽ được quyền chọn mồi!
+        </div>
+      </div>
+      <canvas id="scratchCanvas"></canvas>
+    </div>
+
+    <div class="info-box">
+      <div>⏰ <strong>Thời gian:</strong> 11h30 - Thứ 3 ngày 08 tháng 12 năm 2026 </div>
+      <div>📍 <strong>Địa điểm:</strong> Khoa Ngôn ngữ Trung Quốc - FTC</div>
+      <div>⚠️ <strong>Lưu ý:</strong> Cào trúng bắt buộc phải mang đủ!</div>
+    </div>
+
+    <div class="btn-group">
+      <button class="btn-confirm" onclick="confirmJoin()">Chốt kèo</button>
+      <button class="btn-reset" onclick="initScratchCard()">Cào lại</button>
+    </div>
+  </div>
+
+  <script>
+    const canvas = document.getElementById('scratchCanvas');
+    const ctx = canvas.getContext('2d');
+    const box = document.getElementById('scratchBox');
+
+    const prizes = [
+  {
+    title: "Cơm"
+  },
+  {
+    title: "Thịt bò"
+  },
+  {
+    title: "Trứng rán"
+  },
+  {
+    title: "Xúc xích"
+  },
+  {
+    title: "Xốt trộn cơm"
+  },
+  {
+    title: "Kim chi"
+  },
+  {
+    title: "Rong biển"
+  },
+  {
+    title: "Dưa chuột, Cà rốt, Giá"
+  },
+  {
+    title: "Mayonnaise, tương ớt"
+  },
+];
+
+    let isDrawing = false;
+    let isRevealed = false;
+
+    function initScratchCard() {
+      isRevealed = false;
+      const randomPrize = prizes[Math.floor(Math.random() * prizes.length)];
+      document.getElementById('prizeTitle').innerHTML = randomPrize.title;
+      document.getElementById('prizeDetail').innerHTML = randomPrize.detail;
+
+      const rect = box.getBoundingClientRect();
+      canvas.width = rect.width;
+      canvas.height = rect.height;
+
+      ctx.globalCompositeOperation = 'source-over';
+
+      // Tạo lớp phủ màu bạc ánh kim
+      const gradient = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
+      gradient.addColorStop(0, '#bdc3c7');
+      gradient.addColorStop(0.5, '#95a5a6');
+      gradient.addColorStop(1, '#7f8c8d');
+      ctx.fillStyle = gradient;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      // Chữ hướng dẫn trên lớp phủ
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 18px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('✨ CÀO TẠI ĐÂY ĐỂ NHẬN KÈO ✨', canvas.width / 2, canvas.height / 2);
+    }
+
+    function getPosition(e) {
+      const rect = canvas.getBoundingClientRect();
+      const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+      const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+      return {
+        x: clientX - rect.left,
+        y: clientY - rect.top
+      };
+    }
+
+    function scratch(x, y) {
+      if (isRevealed) return;
+      ctx.globalCompositeOperation = 'destination-out';
+      ctx.beginPath();
+      ctx.arc(x, y, 22, 0, Math.PI * 2);
+      ctx.fill();
+      checkProgress();
+    }
+
+    function checkProgress() {
+      const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+      const pixels = imageData.data;
+      let transparentPixels = 0;
+
+      for (let i = 3; i < pixels.length; i += 4) {
+        if (pixels[i] === 0) transparentPixels++;
+      }
+
+      const percent = (transparentPixels / (pixels.length / 4)) * 100;
+      if (percent > 45) {
+        isRevealed = true;
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+      }
+    }
+
+    // Sự kiện chuột
+    canvas.addEventListener('mousedown', (e) => {
+      isDrawing = true;
+      const pos = getPosition(e);
+      scratch(pos.x, pos.y);
+    });
+
+    canvas.addEventListener('mousemove', (e) => {
+      if (!isDrawing) return;
+      const pos = getPosition(e);
+      scratch(pos.x, pos.y);
+    });
+
+    window.addEventListener('mouseup', () => {
+      isDrawing = false;
+    });
+
+    // Sự kiện cảm ứng trên điện thoại
+    canvas.addEventListener('touchstart', (e) => {
+      isDrawing = true;
+      const pos = getPosition(e);
+      scratch(pos.x, pos.y);
+    });
+
+    canvas.addEventListener('touchmove', (e) => {
+      if (!isDrawing) return;
+      e.preventDefault();
+      const pos = getPosition(e);
+      scratch(pos.x, pos.y);
+    }, { passive: false });
+
+    canvas.addEventListener('touchend', () => {
+      isDrawing = false;
+    });
+
+    function confirmJoin() {
+      alert("");
+    }
+
+    window.addEventListener('load', initScratchCard);
+    window.addEventListener('resize', initScratchCard);
+  </script>
+</body>
+</html>
